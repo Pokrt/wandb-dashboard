@@ -1,6 +1,3 @@
-// API_BASE_URL can be overridden via environment variable (used in Docker)
-const apiBaseUrl = process.env.API_BASE_URL || 'http://localhost:8000'
-
 export default defineNuxtConfig({
   modules: ['@nuxtjs/tailwindcss', '@nuxtjs/color-mode'],
 
@@ -10,12 +7,7 @@ export default defineNuxtConfig({
 
   css: ['~/assets/css/main.css'],
 
-  nitro: {
-    routeRules: {
-      // Proxy /api/* → FastAPI backend (strips the /api prefix)
-      '/api/**': { proxy: `${apiBaseUrl}/**` },
-    },
-  },
+  nitro: {},
 
   app: {
     head: {
