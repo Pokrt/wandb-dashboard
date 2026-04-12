@@ -42,12 +42,12 @@ function formatDuration(secs: number | null) {
 const statusCls = computed(() =>
   (
     {
-      finished: 'bg-green-900/60 text-green-300 border-green-800',
-      running: 'bg-blue-900/60 text-blue-300 border-blue-800',
-      failed: 'bg-red-900/60 text-red-300 border-red-800',
-      crashed: 'bg-orange-900/60 text-orange-300 border-orange-800',
+      finished: 'bg-green-100 text-green-700 border-green-300',
+      running: 'bg-blue-100 text-blue-700 border-blue-300',
+      failed: 'bg-red-100 text-red-700 border-red-300',
+      crashed: 'bg-orange-100 text-orange-700 border-orange-300',
     } as Record<string, string>
-  )[run.value?.state] ?? 'bg-gray-800 text-gray-400 border-gray-700',
+  )[run.value?.state] ?? 'bg-gray-100 text-gray-500 border-gray-300',
 )
 </script>
 
@@ -55,7 +55,7 @@ const statusCls = computed(() =>
   <div>
     <!-- Back link -->
     <div class="mb-5">
-      <NuxtLink to="/" class="text-gray-400 hover:text-gray-200 text-sm transition-colors">
+      <NuxtLink to="/" class="text-gray-500 hover:text-gray-700 text-sm transition-colors">
         ← Back to runs
       </NuxtLink>
     </div>
@@ -63,7 +63,7 @@ const statusCls = computed(() =>
     <div v-if="loading" class="text-gray-500 py-16 text-center">Loading run details…</div>
     <div
       v-else-if="error"
-      class="bg-red-950 border border-red-800 rounded-lg p-4 text-red-300 text-sm"
+      class="bg-red-50 border border-red-300 rounded-lg p-4 text-red-700 text-sm"
     >
       <strong>Error:</strong> {{ error }}
     </div>
@@ -71,10 +71,10 @@ const statusCls = computed(() =>
 
     <div v-else class="space-y-6">
       <!-- ── Run header ─────────────────────────────────────────────────── -->
-      <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg p-5 space-y-4">
+      <div class="bg-white border border-gray-200 rounded-lg p-5 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 class="text-xl font-bold text-gray-900 dark:text-gray-100">{{ run.display_name || run.name }}</h1>
+            <h1 class="text-xl font-bold text-gray-900">{{ run.display_name || run.name }}</h1>
             <div class="text-sm text-gray-500 font-mono mt-0.5">{{ run.id }}</div>
           </div>
           <div class="flex items-center gap-3">
@@ -97,16 +97,15 @@ const statusCls = computed(() =>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
           <div>
             <div class="text-gray-500 text-xs uppercase tracking-wide">GPU</div>
-            <div class="text-gray-700 dark:text-gray-200 mt-0.5">{{ run.gpu || '—' }}</div>
+            <div class="text-gray-700 mt-0.5">{{ run.gpu || '—' }}</div>
           </div>
           <div>
             <div class="text-gray-500 text-xs uppercase tracking-wide">Duration</div>
-            <div class="text-gray-700 dark:text-gray-200 mt-0.5">{{ formatDuration(run.duration_secs) }}</div>
+            <div class="text-gray-700 mt-0.5">{{ formatDuration(run.duration_secs) }}</div>
           </div>
           <div>
             <div class="text-gray-500 text-xs uppercase tracking-wide">Created</div>
-            <div class="text-gray-700 dark:text-gray-200 mt-0.5">
-              {{ run.created_at ? new Date(run.created_at).toLocaleString() : '—' }}
+            <div class="text-gray-700 mt-0.5">
             </div>
           </div>
           <div>
@@ -115,7 +114,7 @@ const statusCls = computed(() =>
               <span
                 v-for="tag in run.tags"
                 :key="tag"
-                class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs px-1.5 py-0.5 rounded border border-gray-300 dark:border-gray-700"
+                  class="bg-gray-100 text-gray-700 text-xs px-1.5 py-0.5 rounded border border-gray-300"
               >
                 {{ tag }}
               </span>
@@ -127,16 +126,16 @@ const statusCls = computed(() =>
         <!-- Command -->
         <div v-if="run.command">
           <div class="text-gray-500 text-xs uppercase tracking-wide mb-1">Command</div>
-          <code class="block bg-gray-100 dark:bg-gray-950 rounded p-3 text-green-700 dark:text-green-400 text-xs font-mono overflow-x-auto whitespace-pre-wrap break-all">{{
+          <code class="block bg-gray-100 rounded p-3 text-green-700 text-xs font-mono overflow-x-auto whitespace-pre-wrap break-all">{{
             run.command
           }}</code>
         </div>
       </div>
 
       <!-- ── Config ─────────────────────────────────────────────────────── -->
-      <details class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg group">
+      <details class="bg-white border border-gray-200 rounded-lg group">
         <summary
-          class="px-5 py-3 cursor-pointer text-gray-700 dark:text-gray-300 font-medium select-none flex items-center gap-2"
+          class="px-5 py-3 cursor-pointer text-gray-700 font-medium select-none flex items-center gap-2"
         >
           Config
           <span class="text-gray-500 text-sm font-normal"
@@ -147,10 +146,10 @@ const statusCls = computed(() =>
           <div
             v-for="(val, key) in run.config"
             :key="key"
-            class="bg-gray-50 dark:bg-gray-950 rounded p-2 border border-gray-200 dark:border-gray-800"
+            class="bg-gray-50 rounded p-2 border border-gray-200"
           >
             <div class="text-gray-500 text-xs truncate">{{ key }}</div>
-            <div class="text-gray-700 dark:text-gray-200 text-sm mt-0.5 truncate font-mono" :title="String(val)">
+            <div class="text-gray-700 text-sm mt-0.5 truncate font-mono" :title="String(val)">
               {{ val }}
             </div>
           </div>
@@ -158,9 +157,9 @@ const statusCls = computed(() =>
       </details>
 
       <!-- ── Summary Metrics ────────────────────────────────────────────── -->
-      <details open class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg">
+      <details open class="bg-white border border-gray-200 rounded-lg">
         <summary
-          class="px-5 py-3 cursor-pointer text-gray-700 dark:text-gray-300 font-medium select-none flex items-center gap-2"
+          class="px-5 py-3 cursor-pointer text-gray-700 font-medium select-none flex items-center gap-2"
         >
           Summary Metrics
           <span class="text-gray-500 text-sm font-normal"
@@ -171,10 +170,10 @@ const statusCls = computed(() =>
           <div
             v-for="(val, key) in run.summary"
             :key="key"
-            class="bg-gray-50 dark:bg-gray-950 rounded p-2 border border-gray-200 dark:border-gray-800"
+            class="bg-gray-50 rounded p-2 border border-gray-200"
           >
             <div class="text-gray-500 text-xs truncate">{{ key }}</div>
-            <div class="text-gray-700 dark:text-gray-200 text-sm font-mono mt-0.5">
+            <div class="text-gray-700 text-sm font-mono mt-0.5">
               {{ typeof val === 'number' ? val.toFixed(6) : val ?? '—' }}
             </div>
           </div>
@@ -189,13 +188,13 @@ const statusCls = computed(() =>
 
       <!-- ── Loss Curves ─────────────────────────────────────────────────── -->
       <div>
-        <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3">Loss Curves</h2>
+        <h2 class="text-lg font-semibold text-gray-800 mb-3">Loss Curves</h2>
         <LossCurveChart :data="metrics" />
       </div>
 
       <!-- ── GPU Utilisation ─────────────────────────────────────────────── -->
       <div>
-        <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3">GPU Utilisation</h2>
+        <h2 class="text-lg font-semibold text-gray-800 mb-3">GPU Utilisation</h2>
         <GpuChart :data="systemMetrics" />
       </div>
     </div>

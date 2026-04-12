@@ -11,9 +11,6 @@ const COLORS = ['#facc15', '#60a5fa', '#34d399', '#f87171', '#a78bfa', '#fb923c'
 
 const props = defineProps<{ data: Record<string, any>[] }>()
 
-const colorMode = useColorMode()
-const isDark = computed(() => colorMode.value === 'dark')
-
 const lossKeys = computed(() => {
   if (!props.data.length) return []
   const sample = props.data[0]
@@ -64,11 +61,11 @@ const chartOption = computed(() => {
 </script>
 
 <template>
-  <div class="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-4">
+  <div class="bg-white rounded-lg border border-gray-200 p-4">
     <div v-if="!data.length" class="text-gray-500 text-center py-10">No training history available for this run.</div>
     <div v-else-if="!visibleKeys.length" class="text-gray-500 text-center py-10">No numeric metrics found in history.</div>
     <ClientOnly v-else>
-      <VChart :option="chartOption" :theme="isDark ? 'dark' : ''" autoresize style="height: 300px; width: 100%;" />
+      <VChart :option="chartOption" autoresize style="height: 300px; width: 100%;" />
     </ClientOnly>
   </div>
 </template>

@@ -15,9 +15,6 @@ const props = defineProps<{
   distinctParams?: Array<{ key: string; values: any[] }>
 }>()
 
-const colorMode = useColorMode()
-const isDark = computed(() => colorMode.value === 'dark')
-
 const MAX_POINTS = 500
 
 function downsample(arr: any[], key: string): Array<[number, number]> {
@@ -119,16 +116,16 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-4 relative group">
-    <div class="text-sm font-semibold text-gray-700 dark:text-gray-300 mb-1">{{ metricKey }}</div>
+  <div class="bg-white rounded-lg border border-gray-200 p-4 relative group">
+    <div class="text-sm font-semibold text-gray-700 mb-1">{{ metricKey }}</div>
     <!-- Fullscreen button -->
     <button
       @click="openFullscreen"
       title="Enlarge chart"
       class="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity
-             bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700
-             border border-gray-300 dark:border-gray-600 rounded p-1
-             text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
+             bg-gray-100 hover:bg-gray-200
+             border border-gray-300 rounded p-1
+             text-gray-500 hover:text-gray-700"
     >
       <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5h-4m4 0v-4m0 4l-5-5" />
@@ -136,7 +133,7 @@ onUnmounted(() => {
     </button>
 
     <ClientOnly>
-      <VChart :option="chartOption" :theme="isDark ? 'dark' : ''" autoresize style="height: 300px; width: 100%;" />
+      <VChart :option="chartOption" autoresize style="height: 300px; width: 100%;" />
     </ClientOnly>
 
     <!-- Fullscreen overlay via Teleport -->
@@ -144,23 +141,23 @@ onUnmounted(() => {
       <Transition name="fs">
         <div
           v-if="isFullscreen"
-          class="fixed inset-0 z-50 bg-white/95 dark:bg-gray-950/95 backdrop-blur-sm flex flex-col p-6 gap-4"
+          class="fixed inset-0 z-50 bg-white/95 backdrop-blur-sm flex flex-col p-6 gap-4"
           @click.self="closeFullscreen"
         >
           <div class="flex items-center justify-between shrink-0">
-            <h2 class="text-gray-900 dark:text-gray-100 font-semibold text-lg">{{ metricKey }}</h2>
+            <h2 class="text-gray-900 font-semibold text-lg">{{ metricKey }}</h2>
             <button
               @click="closeFullscreen"
-              class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors
-                     bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700
-                     border border-gray-300 dark:border-gray-600 rounded px-3 py-1.5 text-sm"
+              class="text-gray-600 hover:text-gray-900 transition-colors
+                     bg-gray-100 hover:bg-gray-200
+                     border border-gray-300 rounded px-3 py-1.5 text-sm"
             >
               ✕ Close (ESC)
             </button>
           </div>
           <div class="flex-1 min-h-0">
             <ClientOnly>
-              <VChart :option="chartOption" :theme="isDark ? 'dark' : ''" autoresize style="height: 100%; width: 100%;" />
+              <VChart :option="chartOption" autoresize style="height: 100%; width: 100%;" />
             </ClientOnly>
           </div>
         </div>

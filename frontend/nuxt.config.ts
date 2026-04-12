@@ -1,9 +1,5 @@
 export default defineNuxtConfig({
-  modules: ['@nuxtjs/tailwindcss', '@nuxtjs/color-mode'],
-
-  colorMode: {
-    classSuffix: '', // adds 'dark' class (Tailwind expects this, not 'dark-mode')
-  },
+  modules: ['@nuxtjs/tailwindcss'],
 
   css: ['~/assets/css/main.css'],
 

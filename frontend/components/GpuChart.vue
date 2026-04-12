@@ -71,14 +71,14 @@ const chartOption = computed(() => {
 </script>
 
 <template>
-  <div class="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-4">
+  <div class="bg-white rounded-lg border border-gray-200 p-4">
     <div v-if="!data.length" class="text-gray-500 text-center py-10">No system metrics available for this run.</div>
     <div v-else-if="!gpuKeys.length" class="text-gray-500 text-center py-10">
       No GPU utilisation data found. W&B logs this under
-      <code class="text-xs bg-gray-100 dark:bg-gray-800 px-1 rounded">system/gpu.N.gpu</code> keys.
+      <code class="text-xs bg-gray-100 px-1 rounded">system/gpu.N.gpu</code> keys.
     </div>
     <ClientOnly v-else>
-      <VChart :option="chartOption" :theme="isDark ? 'dark' : ''" autoresize style="height: 300px; width: 100%;" />
+      <VChart :option="chartOption" autoresize style="height: 300px; width: 100%;" />
     </ClientOnly>
   </div>
 </template>

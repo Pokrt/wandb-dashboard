@@ -89,11 +89,11 @@ function formatDuration(secs: number | null) {
 function statusCls(state: string) {
   return (
     {
-      finished: 'bg-green-900/60 text-green-300 border-green-800',
-      running: 'bg-blue-900/60 text-blue-300 border-blue-800',
-      failed: 'bg-red-900/60 text-red-300 border-red-800',
-      crashed: 'bg-orange-900/60 text-orange-300 border-orange-800',
-    }[state] ?? 'bg-gray-800 text-gray-400 border-gray-700'
+      finished: 'bg-green-100 text-green-700 border-green-300',
+      running: 'bg-blue-100 text-blue-700 border-blue-300',
+      failed: 'bg-red-100 text-red-700 border-red-300',
+      crashed: 'bg-orange-100 text-orange-700 border-orange-300',
+    }[state] ?? 'bg-gray-100 text-gray-500 border-gray-300'
   )
 }
 
@@ -110,9 +110,9 @@ const HYPER_KEYS = new Set([
 </script>
 
 <template>
-  <div class="overflow-x-auto rounded-lg border border-gray-200 dark:border-gray-800">
+  <div class="overflow-x-auto rounded-lg border border-gray-200">
     <table class="w-full text-sm">
-      <thead class="bg-gray-50 dark:bg-gray-900 text-gray-500 dark:text-gray-400 text-xs uppercase tracking-wide">
+      <thead class="bg-gray-50 text-gray-500 text-xs uppercase tracking-wide">
         <tr>
           <!-- Select-all checkbox -->
           <th class="px-3 py-3 w-8">
@@ -125,19 +125,19 @@ const HYPER_KEYS = new Set([
             />
           </th>
           <th
-            class="px-4 py-3 text-left cursor-pointer hover:text-gray-800 dark:hover:text-gray-200 select-none"
+            class="px-4 py-3 text-left cursor-pointer hover:text-gray-800 select-none"
             @click="toggleSort('display_name')"
           >
             Run{{ sortIcon('display_name') }}
           </th>
           <th
-            class="px-4 py-3 text-left cursor-pointer hover:text-gray-800 dark:hover:text-gray-200 select-none"
+            class="px-4 py-3 text-left cursor-pointer hover:text-gray-800 select-none"
             @click="toggleSort('state')"
           >
             Status{{ sortIcon('state') }}
           </th>
           <th
-            class="px-4 py-3 text-left cursor-pointer hover:text-gray-800 dark:hover:text-gray-200 select-none"
+            class="px-4 py-3 text-left cursor-pointer hover:text-gray-800 select-none"
             @click="toggleSort('gpu')"
           >
             GPU{{ sortIcon('gpu') }}
@@ -145,13 +145,13 @@ const HYPER_KEYS = new Set([
           <th class="px-4 py-3 text-left">Hyperparams</th>
           <th class="px-4 py-3 text-left">Command</th>
           <th
-            class="px-4 py-3 text-right cursor-pointer hover:text-gray-800 dark:hover:text-gray-200 select-none"
+            class="px-4 py-3 text-right cursor-pointer hover:text-gray-800 select-none"
             @click="toggleSort('duration_secs')"
           >
             Duration{{ sortIcon('duration_secs') }}
           </th>
           <th
-            class="px-4 py-3 text-right cursor-pointer hover:text-gray-800 dark:hover:text-gray-200 select-none"
+            class="px-4 py-3 text-right cursor-pointer hover:text-gray-800 select-none"
             @click="toggleSort('created_at')"
           >
             Created{{ sortIcon('created_at') }}
@@ -159,7 +159,7 @@ const HYPER_KEYS = new Set([
         </tr>
       </thead>
 
-      <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
+      <tbody class="divide-y divide-gray-100">
         <tr v-if="loading">
           <td colspan="8" class="px-4 py-12 text-center text-gray-500">Loading runs…</td>
         </tr>
@@ -170,7 +170,7 @@ const HYPER_KEYS = new Set([
         <tr
           v-for="run in sorted"
           :key="run.id"
-          :class="['transition-colors', selected.has(run.id) ? 'bg-yellow-50 dark:bg-yellow-950/20' : 'hover:bg-gray-50 dark:hover:bg-gray-900/50']"
+          :class="['transition-colors', selected.has(run.id) ? 'bg-yellow-50' : 'hover:bg-gray-50']"
         >
           <!-- Checkbox -->
           <td class="px-3 py-3">
@@ -190,7 +190,7 @@ const HYPER_KEYS = new Set([
             >
               {{ run.display_name || run.name }}
             </NuxtLink>
-            <div class="text-xs text-gray-400 dark:text-gray-600 mt-0.5 font-mono">{{ run.id }}</div>
+            <div class="text-xs text-gray-400 mt-0.5 font-mono">{{ run.id }}</div>
           </td>
 
           <!-- Status -->
@@ -201,7 +201,7 @@ const HYPER_KEYS = new Set([
           </td>
 
           <!-- GPU -->
-          <td class="px-4 py-3 text-gray-700 dark:text-gray-300 whitespace-nowrap">{{ run.gpu || '—' }}</td>
+          <td class="px-4 py-3 text-gray-700 whitespace-nowrap">{{ run.gpu || '—' }}</td>
 
           <!-- Key hyperparams from config -->
           <td class="px-4 py-3">
@@ -209,7 +209,7 @@ const HYPER_KEYS = new Set([
               <template v-for="(val, key) in run.config" :key="key">
                 <span
                   v-if="HYPER_KEYS.has(String(key).toLowerCase())"
-                  class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs px-1.5 py-0.5 rounded border border-gray-300 dark:border-gray-700"
+                  class="bg-gray-100 text-gray-700 text-xs px-1.5 py-0.5 rounded border border-gray-300"
                 >
                   {{ key }}={{ val }}
                 </span>
@@ -219,19 +219,19 @@ const HYPER_KEYS = new Set([
 
           <!-- Command (truncated) -->
           <td
-            class="px-4 py-3 text-gray-500 dark:text-gray-400 text-xs font-mono max-w-xs truncate"
+            class="px-4 py-3 text-gray-500 text-xs font-mono max-w-xs truncate"
             :title="run.command"
           >
             {{ run.command || '—' }}
           </td>
 
           <!-- Duration -->
-          <td class="px-4 py-3 text-right text-gray-700 dark:text-gray-300 whitespace-nowrap">
+          <td class="px-4 py-3 text-right text-gray-700 whitespace-nowrap">
             {{ formatDuration(run.duration_secs) }}
           </td>
 
           <!-- Created at -->
-          <td class="px-4 py-3 text-right text-gray-500 dark:text-gray-400 whitespace-nowrap">
+          <td class="px-4 py-3 text-right text-gray-500 whitespace-nowrap">
             {{ run.created_at ? new Date(run.created_at).toLocaleDateString() : '—' }}
           </td>
         </tr>
