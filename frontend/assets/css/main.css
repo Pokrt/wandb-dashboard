@@ -1,0 +1,46 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/*
+  Light-mode overrides.
+  All existing components use dark Tailwind classes (bg-gray-900, text-gray-100 etc.).
+  When the `dark` class is on <html> those are fine; in light mode we override
+  the most common surface + text colours globally.
+*/
+@layer base {
+  :root {
+    color-scheme: light dark;
+  }
+
+  /* default body surfaces */
+  body {
+    @apply bg-white text-gray-900;
+  }
+  .dark body {
+    @apply bg-gray-950 text-gray-100;
+  }
+
+  /* tables */
+  .dark table { @apply text-gray-200; }
+
+  /* inputs / selects */
+  input, select, textarea {
+    @apply bg-gray-100 border-gray-300 text-gray-900 placeholder-gray-400;
+  }
+  .dark input, .dark select, .dark textarea {
+    @apply bg-gray-800 border-gray-700 text-gray-200 placeholder-gray-600;
+  }
+}
+
+@layer components {
+  /* Card surfaces */
+  .card-surface {
+    @apply bg-white border-gray-200 dark:bg-gray-900 dark:border-gray-800;
+  }
+
+  /* Muted text */
+  .text-muted {
+    @apply text-gray-500 dark:text-gray-400;
+  }
+}

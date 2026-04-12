@@ -4,6 +4,8 @@ const apiBaseUrl = process.env.API_BASE_URL || 'http://localhost:8000'
 export default defineNuxtConfig({
   modules: ['@nuxtjs/tailwindcss'],
 
+  css: ['~/assets/css/main.css'],
+
   nitro: {
     routeRules: {
       // Proxy /api/* → FastAPI backend (strips the /api prefix)
