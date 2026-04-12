@@ -2,7 +2,11 @@
 const apiBaseUrl = process.env.API_BASE_URL || 'http://localhost:8000'
 
 export default defineNuxtConfig({
-  modules: ['@nuxtjs/tailwindcss'],
+  modules: ['@nuxtjs/tailwindcss', '@nuxtjs/color-mode'],
+
+  colorMode: {
+    classSuffix: '', // adds 'dark' class (Tailwind expects this, not 'dark-mode')
+  },
 
   css: ['~/assets/css/main.css'],
 
