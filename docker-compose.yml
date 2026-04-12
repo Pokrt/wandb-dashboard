@@ -1,8 +1,6 @@
 services:
   backend:
     build: ./backend
-    ports:
-      - "8000:8000"
     environment:
       - WANDB_API_KEY=${WANDB_API_KEY:-}
       - WANDB_ENTITY=${WANDB_ENTITY:-}
