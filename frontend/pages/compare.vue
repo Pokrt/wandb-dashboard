@@ -304,7 +304,7 @@ function toggleKey(key: string) {
       </div>
 
       <!-- Metric selector -->
-        class="bg-white border border-gray-200 rounded-lg p-3">
+      <div v-if="metricKeys.length > 1" class="bg-white border border-gray-200 rounded-lg p-3">
         <div class="text-xs text-gray-500 uppercase tracking-wide mb-2">
           Show metrics
           <button
