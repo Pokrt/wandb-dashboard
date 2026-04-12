@@ -4,10 +4,10 @@ services:
     ports:
       - "8000:8000"
     environment:
-      WANDB_API_KEY: ""
-      WANDB_ENTITY: ""
-      WANDB_PROJECT: ""
-      CACHE_TTL_SECONDS: "300"
+      - WANDB_API_KEY=${WANDB_API_KEY:-}
+      - WANDB_ENTITY=${WANDB_ENTITY:-}
+      - WANDB_PROJECT=${WANDB_PROJECT:-}
+      - CACHE_TTL_SECONDS=${CACHE_TTL_SECONDS:-300}
     restart: unless-stopped
 
   frontend:
