@@ -195,6 +195,10 @@ function toggleKey(key: string) {
             {{ buildRunLabel(run, i) }}
           </span>
           <span class="text-[10px] text-gray-500 font-mono">{{ fmtDate(run.created_at) }}</span>
+        </span>
+      </div>
+
+      <!-- Distinct hyperparameters table -->
       <div
         v-if="distinctParams.length"
         class="bg-white border border-gray-200 rounded-lg overflow-hidden"
@@ -219,6 +223,10 @@ function toggleKey(key: string) {
                     {{ buildRunLabel(run, i) }}
                   </div>
                   <div class="text-[10px] text-gray-500 font-mono">{{ fmtDate(run.created_at) }}</div>
+                </th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-gray-100">
               <tr
                 v-for="param in distinctParams"
                 :key="param.key"
