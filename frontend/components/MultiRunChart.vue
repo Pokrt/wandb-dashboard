@@ -45,26 +45,47 @@ function downsample(arr: any[], key: string): Array<[number, number]> {
   return Array.from({ length: MAX_POINTS }, (_, i) => pairs[Math.round(i * step)])
 }
 
+// Build a short human-readable label for a run:
+//   base model name (from config) + each differing param's value
+function buildLabel(run: any, idx: number): string {
+  const base =
+    run.config?.model ||
+    run.config?.model_name ||
+    run.config?.model_type ||
+    'GPT2'
+  const params = props.distinctParams
+  if (!params?.length) return base
+  const suffix = params
+    .map((p) => {
+      const val = p.values[idx]
+      return val !== null && val !== undefined ? `${p.key}=${val}` : null
+    })
+    .filter(Boolean)
+    .join(' ')
+  return suffix ? `${base} ${suffix}` : base
+}
+
 const chartData = computed(() => {
   const allSteps = new Set<number>()
-  const seriesMap: Map<string, Map<number, number>> = new Map()
+  // Use an array (not a Map keyed by label) to avoid collisions when labels are identical
+  const series: Array<{ label: string; stepMap: Map<number, number> }> = []
 
   props.runsData.forEach(({ run, history }, idx) => {
-    const label = run.display_name || run.name || run.id
+    const label = buildLabel(run, idx)
     const pairs = downsample(history, props.metricKey)
-    const map = new Map<number, number>()
+    const stepMap = new Map<number, number>()
     pairs.forEach(([step, val]) => {
       allSteps.add(step)
-      map.set(step, val)
+      stepMap.set(step, val)
     })
-    seriesMap.set(label, map)
+    series.push({ label, stepMap })
   })
 
-  const labels = [...allSteps].sort((a, b) => a - b)
+  const sortedSteps = [...allSteps].sort((a, b) => a - b)
 
-  const datasets = [...seriesMap.entries()].map(([label, map], i) => ({
+  const datasets = series.map(({ label, stepMap }, i) => ({
     label,
-    data: labels.map((s) => map.get(s) ?? null),
+    data: sortedSteps.map((s) => stepMap.get(s) ?? null),
     borderColor: PALETTE[i % PALETTE.length],
     backgroundColor: 'transparent',
     borderWidth: 1.5,
@@ -73,7 +94,7 @@ const chartData = computed(() => {
     tension: 0.15,
   }))
 
-  return { labels: labels.map(formatStep), datasets }
+  return { labels: sortedSteps.map(formatStep), datasets }
 })
 
 function formatStep(s: number): string {
@@ -118,6 +139,9 @@ function buildOptions(extra: Record<string, any> = {}) {
         backgroundColor: '#1f2937',
         titleColor: '#f3f4f6',
         bodyColor: '#d1d5db',
+        // Sort entries so the run with the highest value (top line) appears first
+        itemSort: (a: any, b: any) =>
+          ((b.raw as number) ?? -Infinity) - ((a.raw as number) ?? -Infinity),
         callbacks: tooltipCallbacks.value,
       },
     },
