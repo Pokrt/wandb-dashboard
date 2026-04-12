@@ -104,20 +104,11 @@ function formatStep(s: number): string {
   return String(s)
 }
 
-// Build tooltip callbacks that append differing hyperparams for each run
-const tooltipCallbacks = computed(() => {
-  const params = props.distinctParams
-  if (!params?.length) return {}
-  return {
-    afterLabel(context: any): string[] {
-      const i = context.datasetIndex
-      return params.map((p) => {
-        const val = p.values[i]
-        return `  ${p.key}: ${val === null || val === undefined ? '—' : val}`
-      })
-    },
-  }
-})
+// Sort tooltip entries so the highest value (top line) appears first
+const tooltipCallbacks = {
+  itemSort: (a: any, b: any) =>
+    ((b.raw as number) ?? -Infinity) - ((a.raw as number) ?? -Infinity),
+}
 
 function buildOptions(extra: Record<string, any> = {}) {
   return {
@@ -142,7 +133,6 @@ function buildOptions(extra: Record<string, any> = {}) {
         // Sort entries so the run with the highest value (top line) appears first
         itemSort: (a: any, b: any) =>
           ((b.raw as number) ?? -Infinity) - ((a.raw as number) ?? -Infinity),
-        callbacks: tooltipCallbacks.value,
       },
     },
     scales: {
@@ -209,14 +199,6 @@ onUnmounted(() => {
     </button>
 
     <Line :data="chartData" :options="chartOptions" />
-
-    <!-- Hint shown only when there are hyperparams to surface via tooltip -->
-    <p
-      v-if="distinctParams?.length"
-      class="mt-1.5 text-[10px] text-gray-600 text-right select-none"
-    >
-      Hover to see differing hyperparams
-    </p>
 
     <!-- Fullscreen overlay via Teleport -->
     <Teleport to="body">

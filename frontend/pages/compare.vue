@@ -113,6 +113,30 @@ const distinctParams = computed(() => {
   return result.sort((a, b) => a.key.localeCompare(b.key))
 })
 
+// ── short human-readable label (mirrors MultiRunChart's buildLabel) ───────────
+function buildRunLabel(run: any, idx: number): string {
+  const base =
+    run.config?.model ||
+    run.config?.model_name ||
+    run.config?.model_type ||
+    'GPT2'
+  if (!distinctParams.value.length) return base
+  const suffix = distinctParams.value
+    .map((p) => {
+      const val = p.values[idx]
+      return val !== null && val !== undefined ? `${p.key}=${val}` : null
+    })
+    .filter(Boolean)
+    .join(' ')
+  return suffix ? `${base} ${suffix}` : base
+}
+
+function fmtDate(iso: string | null | undefined): string {
+  if (!iso) return ''
+  const d = new Date(iso)
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: '2-digit' })
+}
+
 // ── active metric filter ──────────────────────────────────────────────────────
 const shownKeys = ref<Set<string>>(new Set())
 const activeKeys = computed(() =>
@@ -162,12 +186,15 @@ function toggleKey(key: string) {
       <!-- Run legend pills -->
       <div class="flex flex-wrap gap-2">
         <span
-          v-for="run in allRuns"
+          v-for="(run, i) in allRuns"
           :key="run.id"
-          class="text-xs px-2.5 py-1 rounded-full border border-gray-700 bg-gray-800 text-gray-300"
+          class="inline-flex flex-col px-2.5 py-1 rounded-lg border bg-gray-800"
+          :style="{ borderColor: PALETTE[i % PALETTE.length] + '55' }"
         >
-          {{ run.display_name || run.name }}
-          <span class="text-gray-600 ml-1">{{ run.id }}</span>
+          <span class="text-xs font-medium" :style="{ color: PALETTE[i % PALETTE.length] }">
+            {{ buildRunLabel(run, i) }}
+          </span>
+          <span class="text-[10px] text-gray-600 font-mono">{{ fmtDate(run.created_at) }}</span>
         </span>
       </div>
 
@@ -188,11 +215,14 @@ function toggleKey(key: string) {
                   Parameter
                 </th>
                 <th
-                  v-for="run in allRuns"
+                  v-for="(run, i) in allRuns"
                   :key="run.id"
-                  class="text-left text-xs font-medium text-gray-400 uppercase tracking-wide px-4 py-2"
+                  class="text-left px-4 py-2"
                 >
-                  {{ run.display_name || run.name }}
+                  <div class="text-xs font-semibold" :style="{ color: PALETTE[i % PALETTE.length] }">
+                    {{ buildRunLabel(run, i) }}
+                  </div>
+                  <div class="text-[10px] text-gray-600 font-mono">{{ fmtDate(run.created_at) }}</div>
                 </th>
               </tr>
             </thead>
@@ -209,7 +239,8 @@ function toggleKey(key: string) {
                   v-for="(val, i) in param.values"
                   :key="i"
                   class="px-4 py-2 font-mono text-xs"
-                  :class="val === null ? 'text-gray-600 italic' : 'text-yellow-300'"
+                  :style="val !== null ? { color: PALETTE[i % PALETTE.length] } : {}"
+                  :class="val === null ? 'text-gray-600 italic' : ''"
                 >
                   {{ val === null ? '—' : JSON.stringify(val) }}
                 </td>
@@ -239,9 +270,11 @@ function toggleKey(key: string) {
                 class="text-xs font-medium truncate"
                 :style="{ color: PALETTE[allRuns.findIndex(r => r.id === row.run.id) % PALETTE.length] }"
               >
-                {{ row.run.display_name || row.run.name }}
+                {{ buildRunLabel(row.run, allRuns.findIndex(r => r.id === row.run.id)) }}
               </div>
-              <div class="text-xs text-gray-500 font-mono">{{ fmtDuration(row.secs) }}</div>
+              <div class="text-[10px] text-gray-600 font-mono">
+                {{ fmtDate(row.run.created_at) }} · {{ fmtDuration(row.secs) }}
+              </div>
             </div>
             <!-- Bar -->
             <div class="flex-1 h-5 bg-gray-800 rounded overflow-hidden">
