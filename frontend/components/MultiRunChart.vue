@@ -1,0 +1,235 @@
+<script setup lang="ts">
+/**
+ * MultiRunChart
+ *
+ * Props:
+ *   metricKey  – the metric to plot (e.g. "val_loss")
+ *   runsData   – array of { run, history } objects
+ *
+ * Renders one Chart.js Line chart with one dataset per run.
+ */
+import { Line } from 'vue-chartjs'
+import {
+  Chart as ChartJS,
+  CategoryScale,
+  LinearScale,
+  PointElement,
+  LineElement,
+  Title,
+  Tooltip,
+  Legend,
+} from 'chart.js'
+
+ChartJS.register(CategoryScale, LinearScale, PointElement, LineElement, Title, Tooltip, Legend)
+
+// Shared colour palette
+const PALETTE = CHART_PALETTE
+
+const props = defineProps<{
+  metricKey: string
+  runsData: Array<{ run: any; history: any[] }>
+  distinctParams?: Array<{ key: string; values: any[] }>
+}>()
+
+// Down-sample long series to keep the chart responsive
+const MAX_POINTS = 500
+
+function downsample(arr: any[], key: string): Array<[number, number]> {
+  const pairs: Array<[number, number]> = arr
+    .map((d, i) => [d._step ?? i, d[key]])
+    .filter(([, v]) => typeof v === 'number' && isFinite(v)) as Array<[number, number]>
+
+  if (pairs.length <= MAX_POINTS) return pairs
+
+  const step = pairs.length / MAX_POINTS
+  return Array.from({ length: MAX_POINTS }, (_, i) => pairs[Math.round(i * step)])
+}
+
+const chartData = computed(() => {
+  const allSteps = new Set<number>()
+  const seriesMap: Map<string, Map<number, number>> = new Map()
+
+  props.runsData.forEach(({ run, history }, idx) => {
+    const label = run.display_name || run.name || run.id
+    const pairs = downsample(history, props.metricKey)
+    const map = new Map<number, number>()
+    pairs.forEach(([step, val]) => {
+      allSteps.add(step)
+      map.set(step, val)
+    })
+    seriesMap.set(label, map)
+  })
+
+  const labels = [...allSteps].sort((a, b) => a - b)
+
+  const datasets = [...seriesMap.entries()].map(([label, map], i) => ({
+    label,
+    data: labels.map((s) => map.get(s) ?? null),
+    borderColor: PALETTE[i % PALETTE.length],
+    backgroundColor: 'transparent',
+    borderWidth: 1.5,
+    pointRadius: 0,
+    spanGaps: true,
+    tension: 0.15,
+  }))
+
+  return { labels: labels.map(formatStep), datasets }
+})
+
+function formatStep(s: number): string {
+  if (s >= 1e9) return `${(s / 1e9).toFixed(1)}G`
+  if (s >= 1e6) return `${(s / 1e6).toFixed(0)}M`
+  if (s >= 1e3) return `${(s / 1e3).toFixed(0)}k`
+  return String(s)
+}
+
+// Build tooltip callbacks that append differing hyperparams for each run
+const tooltipCallbacks = computed(() => {
+  const params = props.distinctParams
+  if (!params?.length) return {}
+  return {
+    afterLabel(context: any): string[] {
+      const i = context.datasetIndex
+      return params.map((p) => {
+        const val = p.values[i]
+        return `  ${p.key}: ${val === null || val === undefined ? '—' : val}`
+      })
+    },
+  }
+})
+
+function buildOptions(extra: Record<string, any> = {}) {
+  return {
+    responsive: true,
+    animation: false as const,
+    interaction: { mode: 'index' as const, intersect: false },
+    plugins: {
+      legend: {
+        position: 'top' as const,
+        labels: { color: '#d1d5db', boxWidth: 12, font: { size: 11 } },
+      },
+      title: {
+        display: true,
+        text: props.metricKey,
+        color: '#f3f4f6',
+        font: { size: 14, weight: 'bold' as const },
+      },
+      tooltip: {
+        backgroundColor: '#1f2937',
+        titleColor: '#f3f4f6',
+        bodyColor: '#d1d5db',
+        callbacks: tooltipCallbacks.value,
+      },
+    },
+    scales: {
+      x: {
+        ticks: { color: '#9ca3af', maxTicksLimit: 10 },
+        grid: { color: '#1f2937' },
+        title: { display: true, text: 'Step', color: '#9ca3af' },
+      },
+      y: {
+        ticks: { color: '#9ca3af' },
+        grid: { color: '#1f2937' },
+      },
+    },
+    ...extra,
+  }
+}
+
+const chartOptions = computed(() => buildOptions())
+const fullscreenOptions = computed(() => buildOptions({ maintainAspectRatio: false }))
+
+// ── fullscreen ────────────────────────────────────────────────────────────────
+const isFullscreen = ref(false)
+
+function openFullscreen() {
+  isFullscreen.value = true
+}
+
+function closeFullscreen() {
+  isFullscreen.value = false
+}
+
+function onKeydown(e: KeyboardEvent) {
+  if (e.key === 'Escape') closeFullscreen()
+}
+
+watch(isFullscreen, (val) => {
+  if (val) {
+    window.addEventListener('keydown', onKeydown)
+    document.body.style.overflow = 'hidden'
+  } else {
+    window.removeEventListener('keydown', onKeydown)
+    document.body.style.overflow = ''
+  }
+})
+
+onUnmounted(() => {
+  window.removeEventListener('keydown', onKeydown)
+  document.body.style.overflow = ''
+})
+</script>
+
+<template>
+  <div class="bg-gray-900 rounded-lg border border-gray-800 p-4 relative group">
+    <!-- Fullscreen button -->
+    <button
+      @click="openFullscreen"
+      title="Enlarge chart"
+      class="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity
+             bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded p-1 text-gray-400 hover:text-gray-200"
+    >
+      <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5h-4m4 0v-4m0 4l-5-5" />
+      </svg>
+    </button>
+
+    <Line :data="chartData" :options="chartOptions" />
+
+    <!-- Hint shown only when there are hyperparams to surface via tooltip -->
+    <p
+      v-if="distinctParams?.length"
+      class="mt-1.5 text-[10px] text-gray-600 text-right select-none"
+    >
+      Hover to see differing hyperparams
+    </p>
+
+    <!-- Fullscreen overlay via Teleport -->
+    <Teleport to="body">
+      <Transition name="fs">
+        <div
+          v-if="isFullscreen"
+          class="fixed inset-0 z-50 bg-gray-950/95 backdrop-blur-sm flex flex-col p-6 gap-4"
+          @click.self="closeFullscreen"
+        >
+          <!-- Header bar -->
+          <div class="flex items-center justify-between shrink-0">
+            <h2 class="text-gray-100 font-semibold text-lg">{{ metricKey }}</h2>
+            <button
+              @click="closeFullscreen"
+              class="text-gray-400 hover:text-gray-100 transition-colors bg-gray-800 hover:bg-gray-700
+                     border border-gray-600 rounded px-3 py-1.5 text-sm"
+            >
+              ✕ Close (ESC)
+            </button>
+          </div>
+          <!-- Chart fills remaining height -->
+          <div class="flex-1 min-h-0">
+            <Line :data="chartData" :options="fullscreenOptions" style="height: 100%; width: 100%;" />
+          </div>
+        </div>
+      </Transition>
+    </Teleport>
+  </div>
+</template>
+
+<style scoped>
+.fs-enter-active,
+.fs-leave-active {
+  transition: opacity 0.15s;
+}
+.fs-enter-from,
+.fs-leave-to {
+  opacity: 0;
+}
+</style>

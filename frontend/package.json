@@ -1,0 +1,21 @@
+{
+  "name": "wandb-dashboard",
+  "private": true,
+  "type": "module",
+  "packageManager": "bun",
+  "scripts": {
+    "build": "nuxt build",
+    "dev": "nuxt dev",
+    "generate": "nuxt generate",
+    "preview": "nuxt preview",
+    "postinstall": "nuxt prepare"
+  },
+  "devDependencies": {
+    "@nuxtjs/tailwindcss": "^6.12.2",
+    "nuxt": "^3.13.0"
+  },
+  "dependencies": {
+    "chart.js": "^4.4.4",
+    "vue-chartjs": "^5.3.1"
+  }
+}

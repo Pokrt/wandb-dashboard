@@ -1,0 +1,28 @@
+# Environment — contains secrets, never commit
+backend/.env
+.env
+.env.*
+
+# Python
+backend/venv/
+backend/__pycache__/
+backend/app/__pycache__/
+backend/app/routers/__pycache__/
+backend/app/services/__pycache__/
+**/__pycache__/
+*.pyc
+*.pyo
+.pytest_cache/
+
+# Node / Bun
+frontend/node_modules/
+frontend/.nuxt/
+frontend/.output/
+frontend/dist/
+frontend/.cache/
+
+# macOS
+.DS_Store
+
+# Editor
+.vscode/settings.json
