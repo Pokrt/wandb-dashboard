@@ -52,42 +52,55 @@ const chartData = computed(() => ({
   }),
 }))
 
-const chartOptions = {
-  responsive: true,
-  animation: false as const,
-  interaction: { mode: 'index' as const, intersect: false },
-  plugins: {
-    legend: { labels: { color: '#d1d5db', boxWidth: 12 } },
-    title: {
-      display: true,
-      text: 'GPU Utilisation',
-      color: '#d1d5db',
-      font: { size: 14 },
-    },
-    tooltip: { backgroundColor: '#1f2937', titleColor: '#f3f4f6', bodyColor: '#d1d5db' },
-  },
-  scales: {
-    x: {
-      ticks: { color: '#9ca3af', maxTicksLimit: 12 },
-      grid: { color: '#1f2937' },
-      title: { display: true, text: 'Time', color: '#9ca3af' },
-    },
-    y: {
-      min: 0,
-      max: 100,
-      ticks: {
-        color: '#9ca3af',
-        callback: (v: string | number) => `${v}%`,
+const { isDark } = useColorMode()
+
+const chartOptions = computed(() => {
+  const dark = isDark.value
+  const textColor = dark ? '#d1d5db' : '#374151'
+  const gridColor = dark ? '#1f2937' : '#e5e7eb'
+  return {
+    responsive: true,
+    animation: false as const,
+    interaction: { mode: 'index' as const, intersect: false },
+    plugins: {
+      legend: { labels: { color: textColor, boxWidth: 12 } },
+      title: {
+        display: true,
+        text: 'GPU Utilisation',
+        color: textColor,
+        font: { size: 14 },
       },
-      grid: { color: '#1f2937' },
-      title: { display: true, text: 'Utilisation %', color: '#9ca3af' },
+      tooltip: {
+        backgroundColor: dark ? '#1f2937' : '#ffffff',
+        titleColor: dark ? '#f3f4f6' : '#111827',
+        bodyColor: textColor,
+        borderColor: dark ? '#374151' : '#d1d5db',
+        borderWidth: 1,
+      },
     },
-  },
-}
+    scales: {
+      x: {
+        ticks: { color: textColor, maxTicksLimit: 12 },
+        grid: { color: gridColor },
+        title: { display: true, text: 'Time', color: textColor },
+      },
+      y: {
+        min: 0,
+        max: 100,
+        ticks: {
+          color: textColor,
+          callback: (v: string | number) => `${v}%`,
+        },
+        grid: { color: gridColor },
+        title: { display: true, text: 'Utilisation %', color: textColor },
+      },
+    },
+  }
+})
 </script>
 
 <template>
-  <div class="bg-gray-900 rounded-lg border border-gray-800 p-4">
+  <div class="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-4">
     <div v-if="!data.length" class="text-gray-500 text-center py-10">
       No system metrics available for this run.
     </div>

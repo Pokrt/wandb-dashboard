@@ -156,14 +156,14 @@ function toggleKey(key: string) {
 <template>
   <div class="space-y-6">
     <!-- Back -->
-    <NuxtLink to="/" class="text-gray-400 hover:text-gray-200 text-sm transition-colors">
+    <NuxtLink to="/" class="text-gray-500 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-200 text-sm transition-colors">
       ← Back to runs
     </NuxtLink>
 
     <!-- Header -->
     <div class="flex flex-wrap items-start justify-between gap-4">
       <div>
-        <h1 class="text-2xl font-bold text-gray-100 tracking-tight">Compare Runs</h1>
+        <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100 tracking-tight">Compare Runs</h1>
         <p class="text-gray-500 text-sm mt-0.5">{{ runIds.length }} runs selected</p>
       </div>
     </div>
@@ -201,17 +201,17 @@ function toggleKey(key: string) {
       <!-- Distinct hyperparameters table -->
       <div
         v-if="distinctParams.length"
-        class="bg-gray-900 border border-gray-800 rounded-lg overflow-hidden"
+        class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg overflow-hidden"
       >
-        <div class="px-4 py-2.5 border-b border-gray-800 flex items-center justify-between">
-          <span class="text-sm font-medium text-gray-300">Differing Hyperparameters</span>
+        <div class="px-4 py-2.5 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
+          <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Differing Hyperparameters</span>
           <span class="text-xs text-gray-500">{{ distinctParams.length }} params differ</span>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-sm">
-            <thead class="bg-gray-800/50">
+            <thead class="bg-gray-100 dark:bg-gray-800/50">
               <tr>
-                <th class="text-left text-xs font-medium text-gray-400 uppercase tracking-wide px-4 py-2 w-48">
+                <th class="text-left text-xs font-medium text-gray-500 dark:text-gray-400 uppercase tracking-wide px-4 py-2 w-48">
                   Parameter
                 </th>
                 <th
@@ -226,13 +226,13 @@ function toggleKey(key: string) {
                 </th>
               </tr>
             </thead>
-            <tbody class="divide-y divide-gray-800">
+            <tbody class="divide-y divide-gray-100 dark:divide-gray-800">
               <tr
                 v-for="param in distinctParams"
                 :key="param.key"
-                class="hover:bg-gray-800/30 transition-colors"
+                class="hover:bg-gray-50 dark:hover:bg-gray-800/30 transition-colors"
               >
-                <td class="px-4 py-2 text-gray-400 font-mono text-xs whitespace-nowrap">
+                <td class="px-4 py-2 text-gray-500 dark:text-gray-400 font-mono text-xs whitespace-nowrap">
                   {{ param.key }}
                 </td>
                 <td
@@ -253,10 +253,10 @@ function toggleKey(key: string) {
       <!-- Training speed comparison -->
       <div
         v-if="speedRows.length"
-        class="bg-gray-900 border border-gray-800 rounded-lg overflow-hidden"
+        class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg overflow-hidden"
       >
-        <div class="px-4 py-2.5 border-b border-gray-800">
-          <span class="text-sm font-medium text-gray-300">Training Speed</span>
+        <div class="px-4 py-2.5 border-b border-gray-200 dark:border-gray-800">
+          <span class="text-sm font-medium text-gray-700 dark:text-gray-300">Training Speed</span>
         </div>
         <div class="p-4 space-y-3">
           <div
@@ -277,7 +277,7 @@ function toggleKey(key: string) {
               </div>
             </div>
             <!-- Bar -->
-            <div class="flex-1 h-5 bg-gray-800 rounded overflow-hidden">
+            <div class="flex-1 h-5 bg-gray-200 dark:bg-gray-800 rounded overflow-hidden">
               <div
                 class="h-full rounded transition-all duration-500"
                 :style="{
@@ -304,12 +304,12 @@ function toggleKey(key: string) {
       </div>
 
       <!-- Metric selector -->
-      <div v-if="metricKeys.length > 1" class="bg-gray-900 border border-gray-800 rounded-lg p-3">
-        <div class="text-xs text-gray-400 uppercase tracking-wide mb-2">
+      <div v-if="metricKeys.length > 1" class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg p-3">
+        <div class="text-xs text-gray-500 dark:text-gray-400 uppercase tracking-wide mb-2">
           Show metrics
           <button
             @click="shownKeys = new Set()"
-            class="ml-2 text-gray-600 hover:text-gray-300 underline transition-colors"
+            class="ml-2 text-gray-400 dark:text-gray-600 hover:text-gray-700 dark:hover:text-gray-300 underline transition-colors"
           >
             All
           </button>
@@ -322,8 +322,8 @@ function toggleKey(key: string) {
             :class="[
               'text-xs px-2.5 py-1 rounded border transition-colors',
               !shownKeys.size || shownKeys.has(key)
-                ? 'bg-yellow-900/40 border-yellow-700 text-yellow-300'
-                : 'bg-gray-800 border-gray-700 text-gray-500',
+                ? 'bg-yellow-100 dark:bg-yellow-900/40 border-yellow-400 dark:border-yellow-700 text-yellow-700 dark:text-yellow-300'
+                : 'bg-gray-100 dark:bg-gray-800 border-gray-300 dark:border-gray-700 text-gray-500',
             ]"
           >
             {{ key }}

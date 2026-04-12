@@ -71,10 +71,10 @@ const statusCls = computed(() =>
 
     <div v-else class="space-y-6">
       <!-- ── Run header ─────────────────────────────────────────────────── -->
-      <div class="bg-gray-900 border border-gray-800 rounded-lg p-5 space-y-4">
+      <div class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg p-5 space-y-4">
         <div class="flex flex-wrap items-start justify-between gap-4">
           <div>
-            <h1 class="text-xl font-bold text-gray-100">{{ run.display_name || run.name }}</h1>
+            <h1 class="text-xl font-bold text-gray-900 dark:text-gray-100">{{ run.display_name || run.name }}</h1>
             <div class="text-sm text-gray-500 font-mono mt-0.5">{{ run.id }}</div>
           </div>
           <div class="flex items-center gap-3">
@@ -97,15 +97,15 @@ const statusCls = computed(() =>
         <div class="grid grid-cols-2 md:grid-cols-4 gap-4 text-sm">
           <div>
             <div class="text-gray-500 text-xs uppercase tracking-wide">GPU</div>
-            <div class="text-gray-200 mt-0.5">{{ run.gpu || '—' }}</div>
+            <div class="text-gray-700 dark:text-gray-200 mt-0.5">{{ run.gpu || '—' }}</div>
           </div>
           <div>
             <div class="text-gray-500 text-xs uppercase tracking-wide">Duration</div>
-            <div class="text-gray-200 mt-0.5">{{ formatDuration(run.duration_secs) }}</div>
+            <div class="text-gray-700 dark:text-gray-200 mt-0.5">{{ formatDuration(run.duration_secs) }}</div>
           </div>
           <div>
             <div class="text-gray-500 text-xs uppercase tracking-wide">Created</div>
-            <div class="text-gray-200 mt-0.5">
+            <div class="text-gray-700 dark:text-gray-200 mt-0.5">
               {{ run.created_at ? new Date(run.created_at).toLocaleString() : '—' }}
             </div>
           </div>
@@ -115,7 +115,7 @@ const statusCls = computed(() =>
               <span
                 v-for="tag in run.tags"
                 :key="tag"
-                class="bg-gray-800 text-gray-300 text-xs px-1.5 py-0.5 rounded border border-gray-700"
+                class="bg-gray-100 dark:bg-gray-800 text-gray-700 dark:text-gray-300 text-xs px-1.5 py-0.5 rounded border border-gray-300 dark:border-gray-700"
               >
                 {{ tag }}
               </span>
@@ -127,16 +127,16 @@ const statusCls = computed(() =>
         <!-- Command -->
         <div v-if="run.command">
           <div class="text-gray-500 text-xs uppercase tracking-wide mb-1">Command</div>
-          <code class="block bg-gray-950 rounded p-3 text-green-400 text-xs font-mono overflow-x-auto whitespace-pre-wrap break-all">{{
+          <code class="block bg-gray-100 dark:bg-gray-950 rounded p-3 text-green-700 dark:text-green-400 text-xs font-mono overflow-x-auto whitespace-pre-wrap break-all">{{
             run.command
           }}</code>
         </div>
       </div>
 
       <!-- ── Config ─────────────────────────────────────────────────────── -->
-      <details class="bg-gray-900 border border-gray-800 rounded-lg group">
+      <details class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg group">
         <summary
-          class="px-5 py-3 cursor-pointer text-gray-300 font-medium select-none flex items-center gap-2"
+          class="px-5 py-3 cursor-pointer text-gray-700 dark:text-gray-300 font-medium select-none flex items-center gap-2"
         >
           Config
           <span class="text-gray-500 text-sm font-normal"
@@ -147,10 +147,10 @@ const statusCls = computed(() =>
           <div
             v-for="(val, key) in run.config"
             :key="key"
-            class="bg-gray-950 rounded p-2 border border-gray-800"
+            class="bg-gray-50 dark:bg-gray-950 rounded p-2 border border-gray-200 dark:border-gray-800"
           >
             <div class="text-gray-500 text-xs truncate">{{ key }}</div>
-            <div class="text-gray-200 text-sm mt-0.5 truncate font-mono" :title="String(val)">
+            <div class="text-gray-700 dark:text-gray-200 text-sm mt-0.5 truncate font-mono" :title="String(val)">
               {{ val }}
             </div>
           </div>
@@ -158,9 +158,9 @@ const statusCls = computed(() =>
       </details>
 
       <!-- ── Summary Metrics ────────────────────────────────────────────── -->
-      <details open class="bg-gray-900 border border-gray-800 rounded-lg">
+      <details open class="bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-lg">
         <summary
-          class="px-5 py-3 cursor-pointer text-gray-300 font-medium select-none flex items-center gap-2"
+          class="px-5 py-3 cursor-pointer text-gray-700 dark:text-gray-300 font-medium select-none flex items-center gap-2"
         >
           Summary Metrics
           <span class="text-gray-500 text-sm font-normal"
@@ -171,10 +171,10 @@ const statusCls = computed(() =>
           <div
             v-for="(val, key) in run.summary"
             :key="key"
-            class="bg-gray-950 rounded p-2 border border-gray-800"
+            class="bg-gray-50 dark:bg-gray-950 rounded p-2 border border-gray-200 dark:border-gray-800"
           >
             <div class="text-gray-500 text-xs truncate">{{ key }}</div>
-            <div class="text-gray-200 text-sm font-mono mt-0.5">
+            <div class="text-gray-700 dark:text-gray-200 text-sm font-mono mt-0.5">
               {{ typeof val === 'number' ? val.toFixed(6) : val ?? '—' }}
             </div>
           </div>
@@ -189,13 +189,13 @@ const statusCls = computed(() =>
 
       <!-- ── Loss Curves ─────────────────────────────────────────────────── -->
       <div>
-        <h2 class="text-lg font-semibold text-gray-200 mb-3">Loss Curves</h2>
+        <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3">Loss Curves</h2>
         <LossCurveChart :data="metrics" />
       </div>
 
       <!-- ── GPU Utilisation ─────────────────────────────────────────────── -->
       <div>
-        <h2 class="text-lg font-semibold text-gray-200 mb-3">GPU Utilisation</h2>
+        <h2 class="text-lg font-semibold text-gray-800 dark:text-gray-200 mb-3">GPU Utilisation</h2>
         <GpuChart :data="systemMetrics" />
       </div>
     </div>

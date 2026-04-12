@@ -46,7 +46,7 @@ onMounted(async () => {
   <div class="space-y-5">
     <!-- Header row -->
     <div class="flex items-center justify-between">
-      <h1 class="text-2xl font-bold text-gray-100 tracking-tight">Training Runs</h1>
+      <h1 class="text-2xl font-bold text-gray-900 dark:text-gray-100 tracking-tight">Training Runs</h1>
       <div class="flex items-center gap-2">
         <!-- Compare button — shown once ≥2 runs are selected -->
         <Transition name="fade">
@@ -61,7 +61,7 @@ onMounted(async () => {
         <button
           @click="loadRuns"
           :disabled="loading"
-          class="text-sm bg-gray-800 hover:bg-gray-700 disabled:opacity-50 px-3 py-1.5 rounded border border-gray-700 text-gray-300 transition-colors"
+          class="text-sm bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 disabled:opacity-50 px-3 py-1.5 rounded border border-gray-300 dark:border-gray-700 text-gray-700 dark:text-gray-300 transition-colors"
         >
           {{ loading ? 'Loading…' : 'Refresh' }}
         </button>

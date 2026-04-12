@@ -110,7 +110,16 @@ const tooltipCallbacks = {
     ((b.raw as number) ?? -Infinity) - ((a.raw as number) ?? -Infinity),
 }
 
+const { isDark } = useColorMode()
+
 function buildOptions(extra: Record<string, any> = {}) {
+  const dark = isDark.value
+  const textColor = dark ? '#d1d5db' : '#374151'
+  const titleColor = dark ? '#f3f4f6' : '#111827'
+  const gridColor = dark ? '#1f2937' : '#e5e7eb'
+  const tooltipBg = dark ? '#1f2937' : '#ffffff'
+  const tooltipTitle = dark ? '#f3f4f6' : '#111827'
+  const tooltipBody = dark ? '#d1d5db' : '#374151'
   return {
     responsive: true,
     animation: false as const,
@@ -118,18 +127,20 @@ function buildOptions(extra: Record<string, any> = {}) {
     plugins: {
       legend: {
         position: 'top' as const,
-        labels: { color: '#d1d5db', boxWidth: 12, font: { size: 11 } },
+        labels: { color: textColor, boxWidth: 12, font: { size: 11 } },
       },
       title: {
         display: true,
         text: props.metricKey,
-        color: '#f3f4f6',
+        color: titleColor,
         font: { size: 14, weight: 'bold' as const },
       },
       tooltip: {
-        backgroundColor: '#1f2937',
-        titleColor: '#f3f4f6',
-        bodyColor: '#d1d5db',
+        backgroundColor: tooltipBg,
+        titleColor: tooltipTitle,
+        bodyColor: tooltipBody,
+        borderColor: dark ? '#374151' : '#d1d5db',
+        borderWidth: 1,
         // Sort entries so the run with the highest value (top line) appears first
         itemSort: (a: any, b: any) =>
           ((b.raw as number) ?? -Infinity) - ((a.raw as number) ?? -Infinity),
@@ -137,13 +148,13 @@ function buildOptions(extra: Record<string, any> = {}) {
     },
     scales: {
       x: {
-        ticks: { color: '#9ca3af', maxTicksLimit: 10 },
-        grid: { color: '#1f2937' },
-        title: { display: true, text: 'Step', color: '#9ca3af' },
+        ticks: { color: textColor, maxTicksLimit: 10 },
+        grid: { color: gridColor },
+        title: { display: true, text: 'Step', color: textColor },
       },
       y: {
-        ticks: { color: '#9ca3af' },
-        grid: { color: '#1f2937' },
+        ticks: { color: textColor },
+        grid: { color: gridColor },
       },
     },
     ...extra,
@@ -185,13 +196,13 @@ onUnmounted(() => {
 </script>
 
 <template>
-  <div class="bg-gray-900 rounded-lg border border-gray-800 p-4 relative group">
+  <div class="bg-white dark:bg-gray-900 rounded-lg border border-gray-200 dark:border-gray-800 p-4 relative group">
     <!-- Fullscreen button -->
     <button
       @click="openFullscreen"
       title="Enlarge chart"
       class="absolute top-3 right-3 z-10 opacity-0 group-hover:opacity-100 transition-opacity
-             bg-gray-800 hover:bg-gray-700 border border-gray-600 rounded p-1 text-gray-400 hover:text-gray-200"
+             bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700 border border-gray-300 dark:border-gray-600 rounded p-1 text-gray-500 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
     >
       <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
         <path stroke-linecap="round" stroke-linejoin="round" d="M4 8V4m0 0h4M4 4l5 5m11-5h-4m4 0v4m0-4l-5 5M4 16v4m0 0h4m-4 0l5-5m11 5h-4m4 0v-4m0 4l-5-5" />
@@ -205,16 +216,16 @@ onUnmounted(() => {
       <Transition name="fs">
         <div
           v-if="isFullscreen"
-          class="fixed inset-0 z-50 bg-gray-950/95 backdrop-blur-sm flex flex-col p-6 gap-4"
+          class="fixed inset-0 z-50 bg-white/95 dark:bg-gray-950/95 backdrop-blur-sm flex flex-col p-6 gap-4"
           @click.self="closeFullscreen"
         >
           <!-- Header bar -->
           <div class="flex items-center justify-between shrink-0">
-            <h2 class="text-gray-100 font-semibold text-lg">{{ metricKey }}</h2>
+            <h2 class="text-gray-900 dark:text-gray-100 font-semibold text-lg">{{ metricKey }}</h2>
             <button
               @click="closeFullscreen"
-              class="text-gray-400 hover:text-gray-100 transition-colors bg-gray-800 hover:bg-gray-700
-                     border border-gray-600 rounded px-3 py-1.5 text-sm"
+              class="text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors bg-gray-100 dark:bg-gray-800 hover:bg-gray-200 dark:hover:bg-gray-700
+                     border border-gray-300 dark:border-gray-600 rounded px-3 py-1.5 text-sm"
             >
               ✕ Close (ESC)
             </button>
