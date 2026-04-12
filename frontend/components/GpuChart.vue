@@ -11,9 +11,6 @@ const COLORS = ['#facc15', '#60a5fa', '#34d399', '#f87171']
 
 const props = defineProps<{ data: Record<string, any>[] }>()
 
-const colorMode = useColorMode()
-const isDark = computed(() => colorMode.value === 'dark')
-
 const gpuKeys = computed(() => {
   if (!props.data.length) return []
   return Object.keys(props.data[0]).filter((k) => /^system\/gpu\.\d+\.gpu$/.test(k))
