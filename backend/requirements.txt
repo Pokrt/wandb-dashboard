@@ -1,6 +1,6 @@
-fastapi==0.115.6
-uvicorn[standard]==0.32.1
+fastapi==0.168.4
+uvicorn[standard]==0.58.0
 wandb>=0.18.0
 pandas>=2.0.0
-python-dotenv==1.0.1
-pydantic-settings==2.6.1
+python-dotenv==1.2.4
+pydantic-settings==2.16.4
